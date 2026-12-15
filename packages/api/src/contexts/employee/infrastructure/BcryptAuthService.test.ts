@@ -26,4 +26,8 @@ describe('BcryptAuthService', () => {
             expect(decoded).toMatchObject(payload)
         })
     })
+
+    it('should expose the access token lifetime in seconds', () => {
+        expect(authService.accessTokenExpiresInSeconds).toBe(3600)
+    })
 })

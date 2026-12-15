@@ -9,6 +9,7 @@ export interface LoginDTO {
 
 export interface LoginResponse {
     token: string
+    expiresIn: number
     employee: {
         id: string
         firstName: string
@@ -46,6 +47,7 @@ export class LoginUseCase {
 
         return {
             token,
+            expiresIn: this.authService.accessTokenExpiresInSeconds,
             employee: {
                 id: employee.id,
                 firstName: employee.firstName,

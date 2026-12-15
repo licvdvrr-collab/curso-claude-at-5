@@ -15,6 +15,7 @@ export interface RegisterClientDTO {
 
 export interface RegisterClientResponse {
     token: string
+    expiresIn: number
     employee: {
         id: string
         firstName: string
@@ -67,6 +68,7 @@ export class RegisterClientUseCase {
 
         return {
             token,
+            expiresIn: this.authService.accessTokenExpiresInSeconds,
             employee: {
                 id: employee.id,
                 firstName: employee.firstName,

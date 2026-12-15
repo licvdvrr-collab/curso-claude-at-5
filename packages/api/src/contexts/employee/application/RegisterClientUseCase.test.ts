@@ -16,7 +16,8 @@ describe('RegisterClientUseCase', () => {
         }
         mockAuthService = {
             hashPassword: vi.fn().mockResolvedValue('hashedPassword'),
-            generateToken: vi.fn().mockReturnValue('mockToken')
+            generateToken: vi.fn().mockReturnValue('mockToken'),
+            accessTokenExpiresInSeconds: 3600
         }
         useCase = new RegisterClientUseCase(
             mockEmployeeRepo as IEmployeeRepository,
@@ -35,6 +36,7 @@ describe('RegisterClientUseCase', () => {
         })
 
         expect(result.token).toBe('mockToken')
+        expect(result.expiresIn).toBe(3600)
         expect(result.employee).toMatchObject({
             firstName: 'John',
             lastName: 'Doe',

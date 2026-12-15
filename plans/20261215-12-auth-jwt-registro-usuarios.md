@@ -109,7 +109,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): normalizar `dto.email` en `LoginUseCase.execute` antes de `findByEmail`.
   - Commit: `feat(api): normaliza el email en el login`
 
-- [ ] **T7. `expiresIn` en las respuestas de login y registro**
+- [x] **T7. `expiresIn` en las respuestas de login y registro**
   - Test (rojo): en `EmployeeUseCases.test.ts` y `RegisterClientUseCase.test.ts`, la respuesta incluye `expiresIn: 3600`. En `BcryptAuthService.test.ts`, `accessTokenExpiresInSeconds === 3600`.
   - Código (verde):
     - añadir `readonly accessTokenExpiresInSeconds: number` a `IAuthService`;

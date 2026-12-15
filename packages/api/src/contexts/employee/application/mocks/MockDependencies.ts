@@ -40,6 +40,8 @@ export class MockEmployeeRepository implements IEmployeeRepository {
 }
 
 export class MockAuthService implements IAuthService {
+    readonly accessTokenExpiresInSeconds = 3600
+
     async hashPassword(password: string): Promise<string> {
         return `hashed_${password}`
     }
