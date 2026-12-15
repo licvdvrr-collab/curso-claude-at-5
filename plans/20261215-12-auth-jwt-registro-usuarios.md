@@ -104,7 +104,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): aplicar `trim().toLowerCase()` al email en `RegisterClientUseCase.execute` antes de `findByEmail` y de `Employee.create`.
   - Commit: `feat(api): normaliza el email en el registro de usuarios`
 
-- [ ] **T6. Email normalizado en el login**
+- [x] **T6. Email normalizado en el login**
   - Test (rojo): en `EmployeeUseCases.test.ts` (bloque `LoginUseCase`), el login con `'JOHN@resttek.com'` funciona para un usuario guardado como `'john@resttek.com'`.
   - Código (verde): normalizar `dto.email` en `LoginUseCase.execute` antes de `findByEmail`.
   - Commit: `feat(api): normaliza el email en el login`

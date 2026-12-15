@@ -26,7 +26,8 @@ export class LoginUseCase {
     ) {}
 
     async execute(dto: LoginDTO): Promise<LoginResponse> {
-        const employee = await this.employeeRepository.findByEmail(dto.email)
+        const email = (dto.email ?? '').trim().toLowerCase()
+        const employee = await this.employeeRepository.findByEmail(email)
 
         if (!employee) {
             throw new InvalidCredentialsError()
