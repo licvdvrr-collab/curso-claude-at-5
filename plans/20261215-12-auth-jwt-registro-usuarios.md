@@ -92,7 +92,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): añadir `PasswordRequiredError` a `packages/api/src/errors/DomainErrors.ts` y validar en `RegisterClientUseCase.execute` antes de hashear.
   - Commit: `feat(api): exige contraseña en el registro de usuarios`
 
-- [ ] **T4. Contraseña de mínimo 8 caracteres**
+- [x] **T4. Contraseña de mínimo 8 caracteres**
   - Test (rojo): en `RegisterClientUseCase.test.ts`, una contraseña de 7 caracteres lanza `WeakPasswordError` y una de 8 caracteres se acepta.
   - Código (verde): añadir `WeakPasswordError` a `DomainErrors.ts` y la regla de longitud mínima en `RegisterClientUseCase.execute`.
   - Commit: `feat(api): exige una longitud mínima de 8 caracteres en la contraseña`

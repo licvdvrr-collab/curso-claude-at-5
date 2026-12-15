@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { RegisterClientUseCase } from '@employee/application/RegisterClientUseCase.js'
 import type { IEmployeeRepository } from '@employee/domain/IEmployeeRepository.js'
 import type { IAuthService } from '@employee/domain/IAuthService.js'
-import { DuplicatedEmailError, PasswordRequiredError } from '@errors/DomainErrors.js'
+import { DuplicatedEmailError, PasswordRequiredError, WeakPasswordError } from '@errors/DomainErrors.js'
 
 describe('RegisterClientUseCase', () => {
     let mockEmployeeRepo: Partial<IEmployeeRepository>
@@ -82,6 +82,21 @@ describe('RegisterClientUseCase', () => {
 
             expect(mockAuthService.hashPassword).not.toHaveBeenCalled()
             expect(mockEmployeeRepo.save).not.toHaveBeenCalled()
+        })
+
+        it('should throw WeakPasswordError when password has fewer than 8 characters', async () => {
+            await expect(useCase.execute({ ...baseDto, password: '1234567' }))
+                .rejects.toThrow(WeakPasswordError)
+
+            expect(mockAuthService.hashPassword).not.toHaveBeenCalled()
+            expect(mockEmployeeRepo.save).not.toHaveBeenCalled()
+        })
+
+        it('should accept a password of exactly 8 characters', async () => {
+            await useCase.execute({ ...baseDto, password: '12345678' })
+
+            expect(mockAuthService.hashPassword).toHaveBeenCalledWith('12345678')
+            expect(mockEmployeeRepo.save).toHaveBeenCalledOnce()
         })
     })
 })

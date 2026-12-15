@@ -2,7 +2,9 @@ import { randomUUID } from 'crypto'
 import { Employee } from '@employee/domain/Employee.js'
 import type { IEmployeeRepository } from '@employee/domain/IEmployeeRepository.js'
 import type { IAuthService } from '@employee/domain/IAuthService.js'
-import { DuplicatedEmailError, PasswordRequiredError } from '@errors/DomainErrors.js'
+import { DuplicatedEmailError, PasswordRequiredError, WeakPasswordError } from '@errors/DomainErrors.js'
+
+const MIN_PASSWORD_LENGTH = 8
 
 export interface RegisterClientDTO {
     firstName: string
@@ -32,6 +34,9 @@ export class RegisterClientUseCase {
     async execute(dto: RegisterClientDTO): Promise<RegisterClientResponse> {
         if (!dto.password) {
             throw new PasswordRequiredError()
+        }
+        if (dto.password.length < MIN_PASSWORD_LENGTH) {
+            throw new WeakPasswordError()
         }
 
         const existingEmployee = await this.employeeRepo.findByEmail(dto.email)

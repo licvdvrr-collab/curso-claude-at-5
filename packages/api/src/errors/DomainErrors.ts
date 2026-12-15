@@ -168,3 +168,9 @@ export class PasswordRequiredError extends AppError {
     super('Password is required')
   }
 }
+
+export class WeakPasswordError extends AppError {
+  constructor() {
+    super('Password must be at least 8 characters long')
+  }
+}
