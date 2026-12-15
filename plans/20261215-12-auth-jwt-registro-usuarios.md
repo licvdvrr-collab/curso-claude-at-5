@@ -155,7 +155,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
     - añadir `InvalidRefreshTokenError` a `UNAUTHORIZED_ERRORS` en `errorHandler.ts`.
   - Commit: `feat(api): añade el endpoint de renovación de token`
 
-- [ ] **T12. Documentación de la API** (sin test: es solo documentación)
+- [x] **T12. Documentación de la API** (sin test: es solo documentación)
   - Cambio: actualizar `docs/arquitectura/arquitectura-api.md` con estos puntos:
     - caducidad de 1 h y forma de respuesta `{ token, refreshToken, expiresIn, employee }` en `/auth/login` y `/auth/register`;
     - el nuevo endpoint `/auth/refresh`;
