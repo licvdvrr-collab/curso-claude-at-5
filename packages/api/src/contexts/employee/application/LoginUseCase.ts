@@ -9,6 +9,7 @@ export interface LoginDTO {
 
 export interface LoginResponse {
     token: string
+    refreshToken: string
     expiresIn: number
     employee: {
         id: string
@@ -45,8 +46,11 @@ export class LoginUseCase {
             restaurantId: employee.restaurantId
         })
 
+        const refreshToken = this.authService.generateRefreshToken({ id: employee.id })
+
         return {
             token,
+            refreshToken,
             expiresIn: this.authService.accessTokenExpiresInSeconds,
             employee: {
                 id: employee.id,

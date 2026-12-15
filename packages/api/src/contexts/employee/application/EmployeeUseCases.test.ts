@@ -81,6 +81,7 @@ describe('Employee Application Use Cases', () => {
 
             expect(result.token).toBe('fake-jwt-token-for-123')
             expect(result.expiresIn).toBe(3600)
+            expect(result.refreshToken).toBe('fake-refresh-token-for-123')
             expect(result.employee.role).toBe('admin')
         })
 

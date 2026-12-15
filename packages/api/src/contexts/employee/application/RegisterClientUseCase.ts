@@ -15,6 +15,7 @@ export interface RegisterClientDTO {
 
 export interface RegisterClientResponse {
     token: string
+    refreshToken: string
     expiresIn: number
     employee: {
         id: string
@@ -66,8 +67,11 @@ export class RegisterClientUseCase {
             restaurantId: employee.restaurantId
         })
 
+        const refreshToken = this.authService.generateRefreshToken({ id: employee.id })
+
         return {
             token,
+            refreshToken,
             expiresIn: this.authService.accessTokenExpiresInSeconds,
             employee: {
                 id: employee.id,

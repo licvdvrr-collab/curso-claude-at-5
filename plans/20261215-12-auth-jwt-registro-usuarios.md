@@ -130,7 +130,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
     - implementarlos en `BcryptAuthService` y en `MockAuthService` (formato falso `fake-refresh-token-for-<id>`).
   - Commit: `feat(api): añade generación y verificación de refresh tokens`
 
-- [ ] **T9. Login y registro devuelven `refreshToken`**
+- [x] **T9. Login y registro devuelven `refreshToken`**
   - Test (rojo): en `EmployeeUseCases.test.ts` y `RegisterClientUseCase.test.ts`, la respuesta incluye `refreshToken` generado para el `id` del usuario.
   - Código (verde): añadir `refreshToken` a `LoginResponse` y `RegisterClientResponse` y generarlo con `authService.generateRefreshToken` en los dos casos de uso.
   - Commit: `feat(api): devuelve refresh token en login y registro`
