@@ -39,7 +39,8 @@ export class RegisterClientUseCase {
             throw new WeakPasswordError()
         }
 
-        const existingEmployee = await this.employeeRepo.findByEmail(dto.email)
+        const email = (dto.email ?? '').trim().toLowerCase()
+        const existingEmployee = await this.employeeRepo.findByEmail(email)
         if (existingEmployee) {
             throw new DuplicatedEmailError()
         }
@@ -50,7 +51,7 @@ export class RegisterClientUseCase {
             id: randomUUID(),
             firstName: dto.firstName,
             lastName: dto.lastName,
-            email: dto.email,
+            email,
             passwordHash,
             role: 'cliente',
             restaurantId: null

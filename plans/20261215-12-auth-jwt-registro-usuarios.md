@@ -97,7 +97,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): añadir `WeakPasswordError` a `DomainErrors.ts` y la regla de longitud mínima en `RegisterClientUseCase.execute`.
   - Commit: `feat(api): exige una longitud mínima de 8 caracteres en la contraseña`
 
-- [ ] **T5. Email normalizado en el registro**
+- [x] **T5. Email normalizado en el registro**
   - Test (rojo): en `RegisterClientUseCase.test.ts`:
     - el email `'  Juan@X.com '` se guarda como `'juan@x.com'`;
     - `findByEmail` se llama con el email normalizado.
@@ -218,3 +218,4 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
 9. El refresh rota el token: `/auth/refresh` devuelve un refresh token nuevo además del token de acceso. El caso de uso relee al usuario de la base de datos. Motivo: así los cambios de rol y los borrados de usuario se aplican al renovar.
 10. Los campos `expiresIn` y `refreshToken` se añaden a la respuesta sin quitar ninguno de los existentes. Motivo: es un cambio compatible para los frontends actuales.
 11. T12 (documentación) no lleva test. Motivo: no hay código que probar, y así lo contempla la skill `implement-plan` para las tareas sin código.
+12. (Durante la implementación) La normalización del email trata un email ausente como cadena vacía (`(dto.email ?? '').trim().toLowerCase()`). Motivo: sin eso, `trim()` lanza un `TypeError` que el `errorHandler` convierte en 500. Así sigue llegando `InvalidEmailError` (400), como antes del cambio. Se aplica en el registro (T5) y en el login (T6).

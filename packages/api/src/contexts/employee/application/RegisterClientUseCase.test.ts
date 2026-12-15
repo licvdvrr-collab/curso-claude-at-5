@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { RegisterClientUseCase } from '@employee/application/RegisterClientUseCase.js'
 import type { IEmployeeRepository } from '@employee/domain/IEmployeeRepository.js'
 import type { IAuthService } from '@employee/domain/IAuthService.js'
-import { DuplicatedEmailError, PasswordRequiredError, WeakPasswordError } from '@errors/DomainErrors.js'
+import { DuplicatedEmailError, InvalidEmailError, PasswordRequiredError, WeakPasswordError } from '@errors/DomainErrors.js'
 
 describe('RegisterClientUseCase', () => {
     let mockEmployeeRepo: Partial<IEmployeeRepository>
@@ -64,6 +64,35 @@ describe('RegisterClientUseCase', () => {
         })).rejects.toThrow(DuplicatedEmailError)
 
         expect(mockEmployeeRepo.save).not.toHaveBeenCalled()
+    })
+
+    describe('email normalization', () => {
+        it('should trim and lowercase the email before looking it up and saving it', async () => {
+            vi.mocked(mockEmployeeRepo.findByEmail!).mockResolvedValue(null)
+
+            const result = await useCase.execute({
+                firstName: 'Juan',
+                lastName: 'Pérez',
+                email: '  Juan@X.com ',
+                password: 'password123'
+            })
+
+            expect(mockEmployeeRepo.findByEmail).toHaveBeenCalledWith('juan@x.com')
+            const saved = vi.mocked(mockEmployeeRepo.save!).mock.calls[0]![0]
+            expect(saved.email).toBe('juan@x.com')
+            expect(result.employee.email).toBe('juan@x.com')
+        })
+
+        it('should throw InvalidEmailError (not a TypeError) when email is missing', async () => {
+            vi.mocked(mockEmployeeRepo.findByEmail!).mockResolvedValue(null)
+
+            await expect(useCase.execute({
+                firstName: 'Juan',
+                lastName: 'Pérez',
+                email: undefined as any,
+                password: 'password123'
+            })).rejects.toThrow(InvalidEmailError)
+        })
     })
 
     describe('password validation', () => {
