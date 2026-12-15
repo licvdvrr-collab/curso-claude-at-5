@@ -144,7 +144,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): añadir `InvalidRefreshTokenError` a `DomainErrors.ts` y crear `packages/api/src/contexts/employee/application/RefreshTokenUseCase.ts` con `execute(dto: { refreshToken: string })`.
   - Commit: `feat(api): añade el caso de uso de renovación de token`
 
-- [ ] **T11. Endpoint `POST /api/v1/auth/refresh`**
+- [x] **T11. Endpoint `POST /api/v1/auth/refresh`**
   - Test (rojo): crear `packages/api/src/contexts/employee/infrastructure/http/AuthController.test.ts` con `supertest`, siguiendo el patrón de `dish.controller.test.ts:12-30` (app mínima, `MockEmployeeRepository` y `BcryptAuthService` real):
     - el flujo registro → login → refresh responde 201, 200 y 200, y cada respuesta tiene `token`, `refreshToken`, `expiresIn: 3600` y `employee` sin `passwordHash`;
     - un refresh con un token inválido o sin `refreshToken` responde 401 con `InvalidRefreshTokenError`.

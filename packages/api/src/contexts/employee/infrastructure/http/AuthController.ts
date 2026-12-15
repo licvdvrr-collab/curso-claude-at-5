@@ -1,11 +1,13 @@
 import type { Request, Response, NextFunction } from 'express'
 import type { LoginUseCase } from '@employee/application/LoginUseCase.js'
 import type { RegisterClientUseCase } from '@employee/application/RegisterClientUseCase.js'
+import type { RefreshTokenUseCase } from '@employee/application/RefreshTokenUseCase.js'
 
 export class AuthController {
     constructor(
         private loginUseCase: LoginUseCase,
-        private registerClientUseCase?: RegisterClientUseCase
+        private registerClientUseCase?: RegisterClientUseCase,
+        private refreshTokenUseCase?: RefreshTokenUseCase
     ) {}
 
     login = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -32,6 +34,20 @@ export class AuthController {
                 password: req.body.password
             })
             res.status(201).json(result)
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    refresh = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            if (!this.refreshTokenUseCase) {
+                throw new Error('RefreshTokenUseCase not configured')
+            }
+            const result = await this.refreshTokenUseCase.execute({
+                refreshToken: req.body?.refreshToken
+            })
+            res.status(200).json(result)
         } catch (error) {
             next(error)
         }
