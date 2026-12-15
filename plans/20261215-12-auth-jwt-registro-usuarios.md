@@ -87,7 +87,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): en `middlewares.ts`, importar `JWT_SECRET` de `config/jwt.ts`, quitar la constante local y capturar `TokenExpiredError` de `jsonwebtoken` para devolver el mensaje específico.
   - Commit: `feat(api): distingue el token caducado en el middleware authenticate`
 
-- [ ] **T3. Contraseña obligatoria en el registro**
+- [x] **T3. Contraseña obligatoria en el registro**
   - Test (rojo): en `RegisterClientUseCase.test.ts`, una contraseña vacía o `undefined` lanza `PasswordRequiredError` y no se llama a `hashPassword`.
   - Código (verde): añadir `PasswordRequiredError` a `packages/api/src/errors/DomainErrors.ts` y validar en `RegisterClientUseCase.execute` antes de hashear.
   - Commit: `feat(api): exige contraseña en el registro de usuarios`

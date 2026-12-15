@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto'
 import { Employee } from '@employee/domain/Employee.js'
 import type { IEmployeeRepository } from '@employee/domain/IEmployeeRepository.js'
 import type { IAuthService } from '@employee/domain/IAuthService.js'
-import { DuplicatedEmailError } from '@errors/DomainErrors.js'
+import { DuplicatedEmailError, PasswordRequiredError } from '@errors/DomainErrors.js'
 
 export interface RegisterClientDTO {
     firstName: string
@@ -30,6 +30,10 @@ export class RegisterClientUseCase {
     ) {}
 
     async execute(dto: RegisterClientDTO): Promise<RegisterClientResponse> {
+        if (!dto.password) {
+            throw new PasswordRequiredError()
+        }
+
         const existingEmployee = await this.employeeRepo.findByEmail(dto.email)
         if (existingEmployee) {
             throw new DuplicatedEmailError()

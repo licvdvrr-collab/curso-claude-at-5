@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { RegisterClientUseCase } from '@employee/application/RegisterClientUseCase.js'
 import type { IEmployeeRepository } from '@employee/domain/IEmployeeRepository.js'
 import type { IAuthService } from '@employee/domain/IAuthService.js'
-import { DuplicatedEmailError } from '@errors/DomainErrors.js'
+import { DuplicatedEmailError, PasswordRequiredError } from '@errors/DomainErrors.js'
 
 describe('RegisterClientUseCase', () => {
     let mockEmployeeRepo: Partial<IEmployeeRepository>
@@ -64,5 +64,24 @@ describe('RegisterClientUseCase', () => {
         })).rejects.toThrow(DuplicatedEmailError)
 
         expect(mockEmployeeRepo.save).not.toHaveBeenCalled()
+    })
+
+    describe('password validation', () => {
+        const baseDto = { firstName: 'John', lastName: 'Doe', email: 'john@example.com' }
+
+        beforeEach(() => {
+            vi.mocked(mockEmployeeRepo.findByEmail!).mockResolvedValue(null)
+        })
+
+        it.each([
+            ['empty', ''],
+            ['undefined', undefined]
+        ])('should throw PasswordRequiredError when password is %s', async (_label, password) => {
+            await expect(useCase.execute({ ...baseDto, password: password as any }))
+                .rejects.toThrow(PasswordRequiredError)
+
+            expect(mockAuthService.hashPassword).not.toHaveBeenCalled()
+            expect(mockEmployeeRepo.save).not.toHaveBeenCalled()
+        })
     })
 })

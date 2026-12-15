@@ -162,3 +162,9 @@ export class OrderNotFoundError extends AppError {
   }
 }
 
+
+export class PasswordRequiredError extends AppError {
+  constructor() {
+    super('Password is required')
+  }
+}
