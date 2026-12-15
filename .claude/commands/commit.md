@@ -14,8 +14,9 @@ Contexto opcional del usuario: $ARGUMENTS
 3. Si hay cambios sin preparar que no pertenecen claramente a la misma tarea, pregunta antes de incluirlos. No añadas archivos sensibles (`.env`, credenciales, `.claude/settings.local.json`).
 4. Si no hay nada preparado, prepara con `git add` solo los archivos relacionados con el cambio.
 5. Redacta el mensaje siguiendo las reglas de abajo.
-6. Haz el commit usando un mensaje multilínea (heredoc o `-F`) para conservar el formato.
-7. Muestra el resultado con `git log -1 --stat`.
+6. Antes de hacer el commit, muestra el mensaje que has preparado al usuario, y preguntale con la tool `askUserQuestion` si le parece bien. Si te dice que no, entonces preparas otro mensaje y le vuelves a preguntar. Cuando acepte el que le muestras, entonces continua con los siguientes pasos.
+7. Haz el commit usando un mensaje multilínea (heredoc o `-F`) para conservar el formato.
+8. Muestra el resultado con `git log -1 --stat`.
 
 ## Formato
 
