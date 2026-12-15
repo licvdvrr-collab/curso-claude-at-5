@@ -6,7 +6,7 @@
 - **Issue:** #12
 - **Rama:** `12-auth-jwt-registro-usuarios`
 - **Tipo:** feat
-- **Estado:** pendiente
+- **Estado:** completado
 
 ## Tarea
 
@@ -166,18 +166,18 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
 
 ## Criterios de aceptación
 
-- [ ] `POST /api/v1/auth/register` con `firstName`, `lastName`, `email` y `password` válidos responde 201 con `{ token, refreshToken, expiresIn: 3600, employee }`, y `employee.role` es `cliente`.
-- [ ] `POST /api/v1/auth/login` con credenciales válidas responde 200 con `{ token, refreshToken, expiresIn: 3600, employee }`.
-- [ ] Un token de acceso emitido por login, registro o refresh cumple `exp - iat = 3600` segundos.
-- [ ] Una petición a una ruta protegida con un token de acceso de más de 1 hora responde 401 con `Unauthorized: Token expired`.
-- [ ] `POST /api/v1/auth/refresh` con un refresh token válido responde 200 con un nuevo par de tokens. Con un refresh token inválido, caducado o ausente responde 401.
-- [ ] Un refresh token usado como Bearer en una ruta protegida responde 401.
-- [ ] El registro con contraseña vacía, ausente o de menos de 8 caracteres responde 400 con el nombre del error de dominio, nunca 500.
-- [ ] El registro con un email que ya existe (con cualquier combinación de mayúsculas) responde 400 con `DuplicatedEmailError`.
-- [ ] Ninguna respuesta de auth incluye `passwordHash` ni la contraseña.
-- [ ] Los secretos y las caducidades del JWT se definen solo en `packages/api/src/config/jwt.ts`: `grep -rn "JWT_SECRET ||\|expiresIn: '8h'" packages/api/src` solo encuentra ese archivo.
-- [ ] El historial de la rama tiene un commit por tarea (T1-T12), y cada commit de T1-T11 incluye test y código.
-- [ ] `npm test` en `packages/api` pasa sin fallos.
+- [x] `POST /api/v1/auth/register` con `firstName`, `lastName`, `email` y `password` válidos responde 201 con `{ token, refreshToken, expiresIn: 3600, employee }`, y `employee.role` es `cliente`.
+- [x] `POST /api/v1/auth/login` con credenciales válidas responde 200 con `{ token, refreshToken, expiresIn: 3600, employee }`.
+- [x] Un token de acceso emitido por login, registro o refresh cumple `exp - iat = 3600` segundos.
+- [x] Una petición a una ruta protegida con un token de acceso de más de 1 hora responde 401 con `Unauthorized: Token expired`.
+- [x] `POST /api/v1/auth/refresh` con un refresh token válido responde 200 con un nuevo par de tokens. Con un refresh token inválido, caducado o ausente responde 401.
+- [x] Un refresh token usado como Bearer en una ruta protegida responde 401.
+- [x] El registro con contraseña vacía, ausente o de menos de 8 caracteres responde 400 con el nombre del error de dominio, nunca 500.
+- [x] El registro con un email que ya existe (con cualquier combinación de mayúsculas) responde 400 con `DuplicatedEmailError`.
+- [x] Ninguna respuesta de auth incluye `passwordHash` ni la contraseña.
+- [x] Los secretos y las caducidades del JWT se definen solo en `packages/api/src/config/jwt.ts`: `grep -rn "JWT_SECRET ||\|expiresIn: '8h'" packages/api/src` solo encuentra ese archivo.
+- [x] El historial de la rama tiene un commit por tarea (T1-T12), y cada commit de T1-T11 incluye test y código.
+- [x] `npm test` en `packages/api` pasa sin fallos.
 
 ## Dudas y decisiones
 
@@ -200,10 +200,10 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
    - Respuesta: B. Sí, dentro de esta issue (#12).
 6. ¿Cuánto debe durar el refresh token?
    - Opciones: A) 7 días / B) 24 horas / C) 30 días
-   - Respuesta:
+   - Respuesta: sin respuesta; el usuario indicó continuar con la decisión del agente (7 días, decisión 7).
 7. ¿Hace falta poder revocar refresh tokens (logout en el servidor o invalidar las sesiones de un usuario)?
    - Opciones: A) no, refresh stateless / B) sí, guardarlos en base de datos (otra issue o esta)
-   - Respuesta:
+   - Respuesta: sin respuesta; el usuario indicó continuar con la decisión del agente (stateless, decisión 8).
 
 ### Decisiones tomadas por el agente
 
