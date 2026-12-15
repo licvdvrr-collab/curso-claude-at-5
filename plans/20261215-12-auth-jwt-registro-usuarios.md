@@ -75,7 +75,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): crear `packages/api/src/config/jwt.ts`, que exporte `JWT_SECRET` (de `process.env.JWT_SECRET`, con el valor por defecto actual) y `JWT_EXPIRES_IN_SECONDS = 3600`. Usarlo en `BcryptAuthService.generateToken` y quitar la constante local `JWT_SECRET`.
   - Commit: `feat(api): reduce a 1 hora la caducidad del jwt de acceso`
 
-- [ ] **T2. `authenticate` distingue el token caducado**
+- [x] **T2. `authenticate` distingue el token caducado**
   - Test (rojo): crear `packages/api/src/contexts/shared/infrastructure/http/middlewares.test.ts` con una app Express mínima y `supertest`.
     - Caso que falla ahora: un token caducado (`vi.useFakeTimers` y avanzar más de 1 h) responde 401 con `{ error: 'Unauthorized: Token expired' }`.
     - Casos del comportamiento actual, que fijan lo que no debe romperse:

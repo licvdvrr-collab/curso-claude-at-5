@@ -1,7 +1,6 @@
 import type { Request, Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
-
-const JWT_SECRET: string = process.env.JWT_SECRET || 'super-secret-resttek-key'
+import { JWT_SECRET } from '@config/jwt.js'
 
 export interface AuthRequest extends Request {
     user?: any
@@ -25,7 +24,11 @@ export const authenticate = (req: AuthRequest, res: Response, next: NextFunction
         const decoded = jwt.verify(token, JWT_SECRET)
         req.user = decoded
         next()
-    } catch {
+    } catch (error) {
+        if (error instanceof jwt.TokenExpiredError) {
+            res.status(401).json({ error: 'Unauthorized: Token expired' })
+            return
+        }
         res.status(401).json({ error: 'Unauthorized: Invalid token' })
     }
 }
