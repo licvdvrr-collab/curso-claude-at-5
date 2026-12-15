@@ -117,7 +117,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
     - añadir `expiresIn` a `LoginResponse` y `RegisterClientResponse` y devolverlo.
   - Commit: `feat(api): devuelve expiresIn en las respuestas de login y registro`
 
-- [ ] **T8. Generar y verificar refresh tokens**
+- [x] **T8. Generar y verificar refresh tokens**
   - Test (rojo): en `BcryptAuthService.test.ts`:
     - `verifyRefreshToken(generateRefreshToken({ id }))` devuelve `{ id }`;
     - el refresh token cumple `exp - iat === 604800` (7 días);

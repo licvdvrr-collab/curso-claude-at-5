@@ -65,6 +65,17 @@ describe('authenticate middleware', () => {
         expect(res.body).toEqual({ error: 'Unauthorized: Token expired' })
     })
 
+    it('should respond 401 when a refresh token is used as Bearer', async () => {
+        const refreshToken = authService.generateRefreshToken({ id: 'u1' })
+
+        const res = await request(buildApp())
+            .get('/protected')
+            .set('Authorization', `Bearer ${refreshToken}`)
+
+        expect(res.status).toBe(401)
+        expect(res.body).toEqual({ error: 'Unauthorized: Invalid token' })
+    })
+
     it('should populate req.user with the token payload when the token is valid', async () => {
         const token = authService.generateToken(clientPayload)
 
