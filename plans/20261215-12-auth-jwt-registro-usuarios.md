@@ -66,7 +66,7 @@ Se aplica TDD. Cada tarea dura entre 5 y 10 minutos y se hace en este orden:
 
 Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
 
-- [ ] **T1. Caducidad de 1 h en el token de acceso**
+- [x] **T1. Caducidad de 1 h en el token de acceso**
   - Test (rojo): crear `packages/api/src/contexts/employee/infrastructure/BcryptAuthService.test.ts` con estos casos:
     - el token de `generateToken` se verifica con el secreto de `config/jwt.ts`;
     - cumple `exp - iat === 3600`;
