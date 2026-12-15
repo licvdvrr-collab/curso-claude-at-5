@@ -174,3 +174,9 @@ export class WeakPasswordError extends AppError {
     super('Password must be at least 8 characters long')
   }
 }
+
+export class InvalidRefreshTokenError extends AppError {
+  constructor() {
+    super('Invalid or expired refresh token')
+  }
+}

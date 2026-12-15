@@ -135,7 +135,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): añadir `refreshToken` a `LoginResponse` y `RegisterClientResponse` y generarlo con `authService.generateRefreshToken` en los dos casos de uso.
   - Commit: `feat(api): devuelve refresh token en login y registro`
 
-- [ ] **T10. Caso de uso `RefreshTokenUseCase`**
+- [x] **T10. Caso de uso `RefreshTokenUseCase`**
   - Test (rojo): crear `packages/api/src/contexts/employee/application/RefreshTokenUseCase.test.ts` con `MockEmployeeRepository` y `MockAuthService`:
     - un refresh token válido devuelve `{ token, refreshToken, expiresIn, employee }`;
     - el nuevo token lleva el rol actual del usuario en base de datos;
