@@ -43,7 +43,7 @@ La API usa SQLite. Las tablas se crean automáticamente al iniciar el servidor, 
 npm run seed
 ```
 
-Este comando ejecuta el script `packages/api/src/scripts/seed.ts`, que crea restaurantes, empleados, ingredientes, platos y pedidos de ejemplo.
+Este comando ejecuta el script `packages/api/src/scripts/seed.ts`, que **borra todos los datos existentes** y vuelve a crear restaurantes, empleados, ingredientes, platos y pedidos de ejemplo. Funciona aunque la API esté arrancada.
 
 ---
 
@@ -110,7 +110,7 @@ Tras ejecutar `npm run seed`, estas credenciales están disponibles. **La contra
 
 Por ejemplo, para entrar como admin: usuario `admin@resttek.com`, contraseña `admin@resttek.com`.
 
-`seed` usa `INSERT OR IGNORE`, así que puedes ejecutarlo varias veces sin duplicar los datos de prueba. Al terminar imprime la lista completa de credenciales por consola.
+`seed` vacía las tablas antes de insertar, así que cada ejecución deja la base de datos en el mismo estado inicial (los cambios que hayas hecho se pierden). Al terminar imprime la lista completa de credenciales por consola.
 
 ---
 

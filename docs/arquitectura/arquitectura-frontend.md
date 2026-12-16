@@ -104,6 +104,19 @@ export class DishStore {
 - El trío `loading` / `error` / datos se repite en todos.
 - Tras crear o actualizar, el store actualiza la lista en memoria con `.update()` en vez de recargar.
 
+### Cambio de restaurante en las listas (`web-admin`)
+
+Al pasar de `/restaurants/1/ingredients` a `/restaurants/2/ingredients` (o `/dishes`) desde el menú lateral, Angular **reutiliza el mismo componente** porque solo cambia el parámetro `:restaurantId`. Por eso `ngOnInit` no se vuelve a ejecutar y leer `route.parent.snapshot` deja en pantalla los datos del restaurante anterior.
+
+La regla en las listas que dependen del restaurante:
+
+- El componente **se suscribe a `route.parent.paramMap`** (con `takeUntilDestroyed`) y llama a `store.loadByRestaurant()` cada vez que cambia `restaurantId`.
+- El store **vacía la lista** al empezar a cargar y guarda `_currentRestaurantId`; si llega la respuesta de un restaurante que ya no es el actual, la descarta (evita que una petición lenta pise a la nueva).
+
+Aplicado en `IngredientListComponent` / `IngredientStore` y `DishListComponent` / `DishStore`.
+
+Además, `src/index.html` de cada app **debe incluir `<base href="/">`**. Sin él, al recargar (F5) o abrir directamente una URL anidada como `/restaurants/rest-2/ingredients`, el navegador pide `main.js` y `styles.css` relativos a esa ruta (`/restaurants/rest-2/main.js`), recibe 404 y la página se queda en blanco. `web-admin` no lo tenía. `EmployeeListComponent` y `RestaurantDashboardComponent` siguen leyendo el `snapshot` y tienen el mismo riesgo.
+
 Caso particular en `web-empleados`:
 
 - `OrderStore` añade **polling cada 30 s** con `startPolling()` / `stopPolling()`, ya que la API no tiene websockets.

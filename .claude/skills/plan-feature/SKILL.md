@@ -63,3 +63,27 @@ Al terminar:
 1. Muestra la ruta del archivo creado y el nombre de la rama propuesta.
 2. Resume en 3-5 líneas el enfoque elegido.
 3. Indica cuántas dudas hay pendientes de respuesta.
+4. Avisa en Slack de que el plan está listo (ver sección siguiente).
+
+## Aviso en Slack
+
+Cuando el plan esté guardado, publica un mensaje en el canal de Slack `curso-cc5` con el servidor MCP `slack` (configurado en `.mcp.json`):
+
+1. Obtén el ID del canal con `mcp__slack__slack_list_channels`, buscando el canal cuyo nombre sea `curso-cc5`. Si la lista viene paginada, sigue el cursor hasta encontrarlo.
+2. Publica el mensaje con `mcp__slack__slack_post_message` usando ese `channel_id`. Contenido del mensaje:
+   - Que se ha terminado de planificar la issue `#<num_issue>`.
+   - Ruta del plan (`plans/<nombre>.md`) y rama propuesta.
+   - El resumen del enfoque en 1-2 líneas.
+   - Número de dudas pendientes de respuesta.
+
+   Ejemplo:
+
+   ```
+   :memo: Plan terminado para la issue #<num_issue>: <breve_descripcion>
+   • Plan: plans/<nombre>.md
+   • Rama propuesta: <rama>
+   • Enfoque: <resumen en 1-2 líneas>
+   • Dudas pendientes: <n>
+   ```
+
+3. Si el canal no existe, el servidor `slack` no está disponible o la publicación falla, no reintentes en bucle ni bloquees el trabajo: indica al usuario que no se ha podido enviar el aviso y el motivo. El plan se considera terminado igualmente.

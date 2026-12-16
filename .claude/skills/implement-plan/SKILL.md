@@ -62,3 +62,28 @@ Al terminar, da al usuario un resumen breve:
 - Criterios de aceptación validados y, si alguno no se cumple, cuál y por qué.
 - Decisiones o desviaciones respecto al plan.
 - Siguiente paso sugerido (por ejemplo, revisar el diff, hacer `push` o abrir un PR).
+
+## 5. Aviso en Slack
+
+Al terminar la implementación (tras el commit final del paso 3), publica un mensaje en el canal de Slack `curso-cc5` con el servidor MCP `slack` (configurado en `.mcp.json`):
+
+1. Obtén el ID del canal con `mcp__slack__slack_list_channels`, buscando el canal cuyo nombre sea `curso-cc5`. Si la lista viene paginada, sigue el cursor hasta encontrarlo.
+2. Publica el mensaje con `mcp__slack__slack_post_message` usando ese `channel_id`. Contenido del mensaje:
+   - Que se ha terminado de implementar el plan de la issue `#<issue>`.
+   - Ruta del plan y rama de trabajo.
+   - Tareas completadas y número de commits.
+   - Estado final del plan (`completado` o `bloqueado`) y, si queda algún criterio de aceptación sin cumplir, cuál.
+
+   Ejemplo:
+
+   ```
+   :white_check_mark: Implementación terminada para la issue #<issue>
+   • Plan: plans/<nombre>.md
+   • Rama: <rama> (desde development)
+   • Tareas: <completadas>/<total> · Commits: <n>
+   • Estado: completado
+   ```
+
+   Si el estado es `bloqueado`, usa `:warning:` en lugar de `:white_check_mark:` e indica el criterio que falla.
+3. Si la implementación se detiene por un **bloqueo** antes de terminar, no envíes este aviso: el usuario ya está en la conversación para decidir.
+4. Si el canal no existe, el servidor `slack` no está disponible o la publicación falla, no reintentes en bucle ni bloquees el trabajo: indica al usuario que no se ha podido enviar el aviso y el motivo.
