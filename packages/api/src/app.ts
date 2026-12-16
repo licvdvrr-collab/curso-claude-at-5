@@ -10,11 +10,13 @@ import publicRestaurantRoutes from '@routes/restaurant.public.routes.js'
 import publicDishRoutes from '@routes/dish.public.routes.js'
 import orderRoutes from '@routes/order.routes.js'
 import { errorHandler } from '@shared/infrastructure/http/errorHandler.js'
+import { ensureBody } from '@shared/infrastructure/http/middlewares.js'
 
 const app = express()
 
 app.use(cors())
 app.use(express.json())
+app.use(ensureBody)
 
 app.use('/api/v1/orders', orderRoutes)
 app.use('/api/v1/auth', authRoutes)

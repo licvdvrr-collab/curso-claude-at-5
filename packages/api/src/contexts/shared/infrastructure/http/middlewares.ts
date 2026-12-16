@@ -7,6 +7,16 @@ export interface AuthRequest extends Request {
     user?: any
 }
 
+/**
+ * En Express 5, req.body es undefined cuando la petición no trae cuerpo
+ * (en Express 4 era {}). Lo normalizamos para que los controladores puedan
+ * leer o desestructurar req.body sin lanzar un TypeError (que acabaría en 500).
+ */
+export const ensureBody = (req: Request, _res: Response, next: NextFunction): void => {
+    req.body ??= {}
+    next()
+}
+
 export const authenticate = (req: AuthRequest, res: Response, next: NextFunction): void => {
     const authHeader = req.headers.authorization
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
