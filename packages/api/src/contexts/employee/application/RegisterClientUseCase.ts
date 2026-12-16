@@ -2,7 +2,9 @@ import { randomUUID } from 'crypto'
 import { Employee } from '@employee/domain/Employee.js'
 import type { IEmployeeRepository } from '@employee/domain/IEmployeeRepository.js'
 import type { IAuthService } from '@employee/domain/IAuthService.js'
-import { DuplicatedEmailError } from '@errors/DomainErrors.js'
+import { DuplicatedEmailError, PasswordRequiredError, WeakPasswordError } from '@errors/DomainErrors.js'
+
+const MIN_PASSWORD_LENGTH = 8
 
 export interface RegisterClientDTO {
     firstName: string
@@ -13,6 +15,8 @@ export interface RegisterClientDTO {
 
 export interface RegisterClientResponse {
     token: string
+    refreshToken: string
+    expiresIn: number
     employee: {
         id: string
         firstName: string
@@ -30,7 +34,15 @@ export class RegisterClientUseCase {
     ) {}
 
     async execute(dto: RegisterClientDTO): Promise<RegisterClientResponse> {
-        const existingEmployee = await this.employeeRepo.findByEmail(dto.email)
+        if (!dto.password) {
+            throw new PasswordRequiredError()
+        }
+        if (dto.password.length < MIN_PASSWORD_LENGTH) {
+            throw new WeakPasswordError()
+        }
+
+        const email = (dto.email ?? '').trim().toLowerCase()
+        const existingEmployee = await this.employeeRepo.findByEmail(email)
         if (existingEmployee) {
             throw new DuplicatedEmailError()
         }
@@ -41,7 +53,7 @@ export class RegisterClientUseCase {
             id: randomUUID(),
             firstName: dto.firstName,
             lastName: dto.lastName,
-            email: dto.email,
+            email,
             passwordHash,
             role: 'cliente',
             restaurantId: null
@@ -55,8 +67,12 @@ export class RegisterClientUseCase {
             restaurantId: employee.restaurantId
         })
 
+        const refreshToken = this.authService.generateRefreshToken({ id: employee.id })
+
         return {
             token,
+            refreshToken,
+            expiresIn: this.authService.accessTokenExpiresInSeconds,
             employee: {
                 id: employee.id,
                 firstName: employee.firstName,

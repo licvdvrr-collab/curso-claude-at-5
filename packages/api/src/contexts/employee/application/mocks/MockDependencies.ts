@@ -39,7 +39,11 @@ export class MockEmployeeRepository implements IEmployeeRepository {
     }
 }
 
+const REFRESH_PREFIX = 'fake-refresh-token-for-'
+
 export class MockAuthService implements IAuthService {
+    readonly accessTokenExpiresInSeconds = 3600
+
     async hashPassword(password: string): Promise<string> {
         return `hashed_${password}`
     }
@@ -50,5 +54,17 @@ export class MockAuthService implements IAuthService {
 
     generateToken(payload: any): string {
         return `fake-jwt-token-for-${payload.id}`
+    }
+
+    generateRefreshToken(payload: { id: string }): string {
+        return `${REFRESH_PREFIX}${payload.id}`
+    }
+
+    verifyRefreshToken(token: string): { id: string } | null {
+        if (typeof token !== 'string' || !token.startsWith(REFRESH_PREFIX)) {
+            return null
+        }
+        const id = token.slice(REFRESH_PREFIX.length)
+        return id ? { id } : null
     }
 }

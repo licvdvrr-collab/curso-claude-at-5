@@ -6,7 +6,7 @@
 - **Issue:** #12
 - **Rama:** `12-auth-jwt-registro-usuarios`
 - **Tipo:** feat
-- **Estado:** pendiente
+- **Estado:** completado
 
 ## Tarea
 
@@ -66,7 +66,7 @@ Se aplica TDD. Cada tarea dura entre 5 y 10 minutos y se hace en este orden:
 
 Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
 
-- [ ] **T1. Caducidad de 1 h en el token de acceso**
+- [x] **T1. Caducidad de 1 h en el token de acceso**
   - Test (rojo): crear `packages/api/src/contexts/employee/infrastructure/BcryptAuthService.test.ts` con estos casos:
     - el token de `generateToken` se verifica con el secreto de `config/jwt.ts`;
     - cumple `exp - iat === 3600`;
@@ -75,7 +75,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): crear `packages/api/src/config/jwt.ts`, que exporte `JWT_SECRET` (de `process.env.JWT_SECRET`, con el valor por defecto actual) y `JWT_EXPIRES_IN_SECONDS = 3600`. Usarlo en `BcryptAuthService.generateToken` y quitar la constante local `JWT_SECRET`.
   - Commit: `feat(api): reduce a 1 hora la caducidad del jwt de acceso`
 
-- [ ] **T2. `authenticate` distingue el token caducado**
+- [x] **T2. `authenticate` distingue el token caducado**
   - Test (rojo): crear `packages/api/src/contexts/shared/infrastructure/http/middlewares.test.ts` con una app Express mínima y `supertest`.
     - Caso que falla ahora: un token caducado (`vi.useFakeTimers` y avanzar más de 1 h) responde 401 con `{ error: 'Unauthorized: Token expired' }`.
     - Casos del comportamiento actual, que fijan lo que no debe romperse:
@@ -87,29 +87,29 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): en `middlewares.ts`, importar `JWT_SECRET` de `config/jwt.ts`, quitar la constante local y capturar `TokenExpiredError` de `jsonwebtoken` para devolver el mensaje específico.
   - Commit: `feat(api): distingue el token caducado en el middleware authenticate`
 
-- [ ] **T3. Contraseña obligatoria en el registro**
+- [x] **T3. Contraseña obligatoria en el registro**
   - Test (rojo): en `RegisterClientUseCase.test.ts`, una contraseña vacía o `undefined` lanza `PasswordRequiredError` y no se llama a `hashPassword`.
   - Código (verde): añadir `PasswordRequiredError` a `packages/api/src/errors/DomainErrors.ts` y validar en `RegisterClientUseCase.execute` antes de hashear.
   - Commit: `feat(api): exige contraseña en el registro de usuarios`
 
-- [ ] **T4. Contraseña de mínimo 8 caracteres**
+- [x] **T4. Contraseña de mínimo 8 caracteres**
   - Test (rojo): en `RegisterClientUseCase.test.ts`, una contraseña de 7 caracteres lanza `WeakPasswordError` y una de 8 caracteres se acepta.
   - Código (verde): añadir `WeakPasswordError` a `DomainErrors.ts` y la regla de longitud mínima en `RegisterClientUseCase.execute`.
   - Commit: `feat(api): exige una longitud mínima de 8 caracteres en la contraseña`
 
-- [ ] **T5. Email normalizado en el registro**
+- [x] **T5. Email normalizado en el registro**
   - Test (rojo): en `RegisterClientUseCase.test.ts`:
     - el email `'  Juan@X.com '` se guarda como `'juan@x.com'`;
     - `findByEmail` se llama con el email normalizado.
   - Código (verde): aplicar `trim().toLowerCase()` al email en `RegisterClientUseCase.execute` antes de `findByEmail` y de `Employee.create`.
   - Commit: `feat(api): normaliza el email en el registro de usuarios`
 
-- [ ] **T6. Email normalizado en el login**
+- [x] **T6. Email normalizado en el login**
   - Test (rojo): en `EmployeeUseCases.test.ts` (bloque `LoginUseCase`), el login con `'JOHN@resttek.com'` funciona para un usuario guardado como `'john@resttek.com'`.
   - Código (verde): normalizar `dto.email` en `LoginUseCase.execute` antes de `findByEmail`.
   - Commit: `feat(api): normaliza el email en el login`
 
-- [ ] **T7. `expiresIn` en las respuestas de login y registro**
+- [x] **T7. `expiresIn` en las respuestas de login y registro**
   - Test (rojo): en `EmployeeUseCases.test.ts` y `RegisterClientUseCase.test.ts`, la respuesta incluye `expiresIn: 3600`. En `BcryptAuthService.test.ts`, `accessTokenExpiresInSeconds === 3600`.
   - Código (verde):
     - añadir `readonly accessTokenExpiresInSeconds: number` a `IAuthService`;
@@ -117,7 +117,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
     - añadir `expiresIn` a `LoginResponse` y `RegisterClientResponse` y devolverlo.
   - Commit: `feat(api): devuelve expiresIn en las respuestas de login y registro`
 
-- [ ] **T8. Generar y verificar refresh tokens**
+- [x] **T8. Generar y verificar refresh tokens**
   - Test (rojo): en `BcryptAuthService.test.ts`:
     - `verifyRefreshToken(generateRefreshToken({ id }))` devuelve `{ id }`;
     - el refresh token cumple `exp - iat === 604800` (7 días);
@@ -130,12 +130,12 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
     - implementarlos en `BcryptAuthService` y en `MockAuthService` (formato falso `fake-refresh-token-for-<id>`).
   - Commit: `feat(api): añade generación y verificación de refresh tokens`
 
-- [ ] **T9. Login y registro devuelven `refreshToken`**
+- [x] **T9. Login y registro devuelven `refreshToken`**
   - Test (rojo): en `EmployeeUseCases.test.ts` y `RegisterClientUseCase.test.ts`, la respuesta incluye `refreshToken` generado para el `id` del usuario.
   - Código (verde): añadir `refreshToken` a `LoginResponse` y `RegisterClientResponse` y generarlo con `authService.generateRefreshToken` en los dos casos de uso.
   - Commit: `feat(api): devuelve refresh token en login y registro`
 
-- [ ] **T10. Caso de uso `RefreshTokenUseCase`**
+- [x] **T10. Caso de uso `RefreshTokenUseCase`**
   - Test (rojo): crear `packages/api/src/contexts/employee/application/RefreshTokenUseCase.test.ts` con `MockEmployeeRepository` y `MockAuthService`:
     - un refresh token válido devuelve `{ token, refreshToken, expiresIn, employee }`;
     - el nuevo token lleva el rol actual del usuario en base de datos;
@@ -144,7 +144,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
   - Código (verde): añadir `InvalidRefreshTokenError` a `DomainErrors.ts` y crear `packages/api/src/contexts/employee/application/RefreshTokenUseCase.ts` con `execute(dto: { refreshToken: string })`.
   - Commit: `feat(api): añade el caso de uso de renovación de token`
 
-- [ ] **T11. Endpoint `POST /api/v1/auth/refresh`**
+- [x] **T11. Endpoint `POST /api/v1/auth/refresh`**
   - Test (rojo): crear `packages/api/src/contexts/employee/infrastructure/http/AuthController.test.ts` con `supertest`, siguiendo el patrón de `dish.controller.test.ts:12-30` (app mínima, `MockEmployeeRepository` y `BcryptAuthService` real):
     - el flujo registro → login → refresh responde 201, 200 y 200, y cada respuesta tiene `token`, `refreshToken`, `expiresIn: 3600` y `employee` sin `passwordHash`;
     - un refresh con un token inválido o sin `refreshToken` responde 401 con `InvalidRefreshTokenError`.
@@ -155,7 +155,7 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
     - añadir `InvalidRefreshTokenError` a `UNAUTHORIZED_ERRORS` en `errorHandler.ts`.
   - Commit: `feat(api): añade el endpoint de renovación de token`
 
-- [ ] **T12. Documentación de la API** (sin test: es solo documentación)
+- [x] **T12. Documentación de la API** (sin test: es solo documentación)
   - Cambio: actualizar `docs/arquitectura/arquitectura-api.md` con estos puntos:
     - caducidad de 1 h y forma de respuesta `{ token, refreshToken, expiresIn, employee }` en `/auth/login` y `/auth/register`;
     - el nuevo endpoint `/auth/refresh`;
@@ -166,18 +166,18 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
 
 ## Criterios de aceptación
 
-- [ ] `POST /api/v1/auth/register` con `firstName`, `lastName`, `email` y `password` válidos responde 201 con `{ token, refreshToken, expiresIn: 3600, employee }`, y `employee.role` es `cliente`.
-- [ ] `POST /api/v1/auth/login` con credenciales válidas responde 200 con `{ token, refreshToken, expiresIn: 3600, employee }`.
-- [ ] Un token de acceso emitido por login, registro o refresh cumple `exp - iat = 3600` segundos.
-- [ ] Una petición a una ruta protegida con un token de acceso de más de 1 hora responde 401 con `Unauthorized: Token expired`.
-- [ ] `POST /api/v1/auth/refresh` con un refresh token válido responde 200 con un nuevo par de tokens. Con un refresh token inválido, caducado o ausente responde 401.
-- [ ] Un refresh token usado como Bearer en una ruta protegida responde 401.
-- [ ] El registro con contraseña vacía, ausente o de menos de 8 caracteres responde 400 con el nombre del error de dominio, nunca 500.
-- [ ] El registro con un email que ya existe (con cualquier combinación de mayúsculas) responde 400 con `DuplicatedEmailError`.
-- [ ] Ninguna respuesta de auth incluye `passwordHash` ni la contraseña.
-- [ ] Los secretos y las caducidades del JWT se definen solo en `packages/api/src/config/jwt.ts`: `grep -rn "JWT_SECRET ||\|expiresIn: '8h'" packages/api/src` solo encuentra ese archivo.
-- [ ] El historial de la rama tiene un commit por tarea (T1-T12), y cada commit de T1-T11 incluye test y código.
-- [ ] `npm test` en `packages/api` pasa sin fallos.
+- [x] `POST /api/v1/auth/register` con `firstName`, `lastName`, `email` y `password` válidos responde 201 con `{ token, refreshToken, expiresIn: 3600, employee }`, y `employee.role` es `cliente`.
+- [x] `POST /api/v1/auth/login` con credenciales válidas responde 200 con `{ token, refreshToken, expiresIn: 3600, employee }`.
+- [x] Un token de acceso emitido por login, registro o refresh cumple `exp - iat = 3600` segundos.
+- [x] Una petición a una ruta protegida con un token de acceso de más de 1 hora responde 401 con `Unauthorized: Token expired`.
+- [x] `POST /api/v1/auth/refresh` con un refresh token válido responde 200 con un nuevo par de tokens. Con un refresh token inválido, caducado o ausente responde 401.
+- [x] Un refresh token usado como Bearer en una ruta protegida responde 401.
+- [x] El registro con contraseña vacía, ausente o de menos de 8 caracteres responde 400 con el nombre del error de dominio, nunca 500.
+- [x] El registro con un email que ya existe (con cualquier combinación de mayúsculas) responde 400 con `DuplicatedEmailError`.
+- [x] Ninguna respuesta de auth incluye `passwordHash` ni la contraseña.
+- [x] Los secretos y las caducidades del JWT se definen solo en `packages/api/src/config/jwt.ts`: `grep -rn "JWT_SECRET ||\|expiresIn: '8h'" packages/api/src` solo encuentra ese archivo.
+- [x] El historial de la rama tiene un commit por tarea (T1-T12), y cada commit de T1-T11 incluye test y código.
+- [x] `npm test` en `packages/api` pasa sin fallos.
 
 ## Dudas y decisiones
 
@@ -200,10 +200,10 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
    - Respuesta: B. Sí, dentro de esta issue (#12).
 6. ¿Cuánto debe durar el refresh token?
    - Opciones: A) 7 días / B) 24 horas / C) 30 días
-   - Respuesta:
+   - Respuesta: sin respuesta; el usuario indicó continuar con la decisión del agente (7 días, decisión 7).
 7. ¿Hace falta poder revocar refresh tokens (logout en el servidor o invalidar las sesiones de un usuario)?
    - Opciones: A) no, refresh stateless / B) sí, guardarlos en base de datos (otra issue o esta)
-   - Respuesta:
+   - Respuesta: sin respuesta; el usuario indicó continuar con la decisión del agente (stateless, decisión 8).
 
 ### Decisiones tomadas por el agente
 
@@ -218,3 +218,4 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #12`.
 9. El refresh rota el token: `/auth/refresh` devuelve un refresh token nuevo además del token de acceso. El caso de uso relee al usuario de la base de datos. Motivo: así los cambios de rol y los borrados de usuario se aplican al renovar.
 10. Los campos `expiresIn` y `refreshToken` se añaden a la respuesta sin quitar ninguno de los existentes. Motivo: es un cambio compatible para los frontends actuales.
 11. T12 (documentación) no lleva test. Motivo: no hay código que probar, y así lo contempla la skill `implement-plan` para las tareas sin código.
+12. (Durante la implementación) La normalización del email trata un email ausente como cadena vacía (`(dto.email ?? '').trim().toLowerCase()`). Motivo: sin eso, `trim()` lanza un `TypeError` que el `errorHandler` convierte en 500. Así sigue llegando `InvalidEmailError` (400), como antes del cambio. Se aplica en el registro (T5) y en el login (T6).

@@ -34,12 +34,14 @@ contexts/employee/
 │   ├── LoginUseCase.ts
 │   ├── CreateEmployeeUseCase.ts
 │   ├── RegisterClientUseCase.ts
+│   ├── RefreshTokenUseCase.ts
 │   ├── *.test.ts
 │   └── mocks/
 └── infrastructure/
     ├── SqliteEmployeeRepository.ts
     ├── SqliteEmployeeRepository.test.ts
     ├── BcryptAuthService.ts
+    ├── BcryptAuthService.test.ts
     └── http/
         ├── AuthController.ts
         ├── EmployeeController.ts
@@ -147,13 +149,14 @@ export class SqliteRestaurantRepository implements RestaurantRepository { /* ...
 
 ### Casos de Uso (solo `employee`)
 
-Clase con un único método `execute()`. Dependencias por **inyección de constructor**. Solo hay tres:
+Clase con un único método `execute()`. Dependencias por **inyección de constructor**. Solo hay cuatro:
 
 | Caso de uso | Qué hace |
 | --- | --- |
-| `LoginUseCase` | Valida credenciales y devuelve `{ token, employee }` |
+| `LoginUseCase` | Normaliza el email, valida credenciales y devuelve `{ token, refreshToken, expiresIn, employee }` |
 | `CreateEmployeeUseCase` | Alta de empleado por parte de un admin |
-| `RegisterClientUseCase` | Auto-registro de cliente; fuerza `role: 'cliente'` y `restaurantId: null`, y devuelve token |
+| `RegisterClientUseCase` | Auto-registro de cliente: valida la contraseña, normaliza el email, fuerza `role: 'cliente'` y `restaurantId: null`, y devuelve lo mismo que el login |
+| `RefreshTokenUseCase` | Canjea un refresh token válido por un par de tokens nuevo; relee al usuario para aplicar su rol actual |
 
 ```tsx
 export class CreateEmployeeUseCase {
@@ -267,8 +270,9 @@ Todos cuelgan de `/api/v1`. La columna **Roles** indica qué valores de `req.use
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | `GET` | `/health` | Healthcheck. Devuelve `{ status: 'ok' }`. **No lleva el prefijo `/api/v1`** |
-| `POST` | `/api/v1/auth/login` | Login. Devuelve `{ token, employee }` |
-| `POST` | `/api/v1/auth/register` | Auto-registro de cliente. Devuelve `{ token, employee }` (201) |
+| `POST` | `/api/v1/auth/login` | Login. Devuelve `{ token, refreshToken, expiresIn, employee }` (200) |
+| `POST` | `/api/v1/auth/register` | Auto-registro de cliente. Devuelve `{ token, refreshToken, expiresIn, employee }` (201) |
+| `POST` | `/api/v1/auth/refresh` | Body `{ refreshToken }`. Devuelve un par nuevo `{ token, refreshToken, expiresIn, employee }` (200), o 401 `InvalidRefreshTokenError` |
 | `GET` | `/api/v1/public/restaurants` | Listado de restaurantes para la app de clientes |
 | `GET` | `/api/v1/public/restaurants/:id` | Detalle de restaurante |
 | `GET` | `/api/v1/public/restaurants/:restaurantId/dishes` | Carta pública del restaurante |
@@ -334,10 +338,27 @@ Definidos en `contexts/shared/infrastructure/http/middlewares.ts`.
 
 | Middleware | Función | Respuesta al fallar |
 | --- | --- | --- |
-| `authenticate` | Verifica el JWT de `Authorization: Bearer <token>` y vuelca el payload en `req.user` | 401 |
+| `authenticate` | Verifica el JWT de `Authorization: Bearer <token>` y vuelca el payload en `req.user` | 401 (`Unauthorized: Token expired` si el token ha caducado; `Unauthorized: Invalid token` si es inválido o es un refresh token) |
 | `authorize(roles)` | Comprueba que `req.user.role` está en la lista | 403 |
 
 Ambos responden directamente, sin pasar por el `errorHandler`.
+
+---
+
+## Autenticación (JWT)
+
+Los secretos y las caducidades se definen **solo** en `config/jwt.ts`; `BcryptAuthService` (emisión) y `authenticate` (verificación) los importan de ahí.
+
+| Token | Secreto | Caducidad | Payload |
+| --- | --- | --- | --- |
+| Acceso | `JWT_SECRET` | 1 hora (`JWT_EXPIRES_IN_SECONDS = 3600`) | `{ id, role, restaurantId }` |
+| Refresh | `JWT_REFRESH_SECRET` | 7 días (`JWT_REFRESH_EXPIRES_IN_SECONDS = 604800`) | `{ id }` |
+
+- **Variables de entorno**: `JWT_SECRET` y `JWT_REFRESH_SECRET`. Si faltan se usan valores por defecto (distintos entre sí) para no romper el desarrollo ni los tests; en producción hay que definirlas.
+- **`expiresIn`**: las respuestas de login, registro y refresh incluyen la caducidad del token de acceso en segundos.
+- **Refresh**: es stateless (no se guarda en base de datos ni se puede revocar). Cada `/auth/refresh` rota el par: devuelve un token de acceso y un refresh token nuevos. Al firmarse con otro secreto, un refresh token usado como Bearer se rechaza con 401.
+- **Contraseña en el registro**: obligatoria (`PasswordRequiredError`) y de al menos 8 caracteres (`WeakPasswordError`). Ambos responden 400.
+- **Email**: se normaliza (`trim` + minúsculas) en el registro y en el login, así que `Juan@X.com` y `juan@x.com` son la misma cuenta.
 
 ---
 
@@ -346,7 +367,7 @@ Ambos responden directamente, sin pasar por el `errorHandler`.
 Jerarquía: `Error` → `AppError` (abstracta) → errores específicos en `errors/DomainErrors.ts`. `AppError` asigna `this.name = this.constructor.name`, y el `errorHandler` decide el código HTTP a partir de ese nombre:
 
 - **404**: `EmployeeNotFoundError`, `RestaurantNotFoundError`, `IngredientNotFoundError`, `DishNotFoundError`
-- **401**: `InvalidCredentialsError`
+- **401**: `InvalidCredentialsError`, `InvalidRefreshTokenError`
 - **400**: cualquier otro `AppError`
 - **500**: errores no controlados
 

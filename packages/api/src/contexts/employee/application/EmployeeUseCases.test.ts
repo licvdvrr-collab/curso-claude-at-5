@@ -80,7 +80,36 @@ describe('Employee Application Use Cases', () => {
             })
 
             expect(result.token).toBe('fake-jwt-token-for-123')
+            expect(result.expiresIn).toBe(3600)
+            expect(result.refreshToken).toBe('fake-refresh-token-for-123')
             expect(result.employee.role).toBe('admin')
+        })
+
+        it('should normalize the email (trim + lowercase) before looking up the user', async () => {
+            const employee = Employee.create({
+                id: '456',
+                firstName: 'John',
+                lastName: 'Doe',
+                email: 'john@resttek.com',
+                passwordHash: 'hashed_password123',
+                role: 'cliente',
+                restaurantId: null
+            })
+            await employeeRepo.save(employee)
+
+            const result = await loginUseCase.execute({
+                email: ' JOHN@resttek.com ',
+                passwordRaw: 'password123'
+            })
+
+            expect(result.employee.id).toBe('456')
+        })
+
+        it('should throw InvalidCredentialsError when email is missing', async () => {
+            await expect(loginUseCase.execute({
+                email: undefined as any,
+                passwordRaw: 'password123'
+            })).rejects.toThrow('Invalid credentials')
         })
 
         it('should throw InvalidCredentialsError for non-existent email', async () => {

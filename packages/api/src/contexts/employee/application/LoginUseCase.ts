@@ -9,6 +9,8 @@ export interface LoginDTO {
 
 export interface LoginResponse {
     token: string
+    refreshToken: string
+    expiresIn: number
     employee: {
         id: string
         firstName: string
@@ -26,7 +28,8 @@ export class LoginUseCase {
     ) {}
 
     async execute(dto: LoginDTO): Promise<LoginResponse> {
-        const employee = await this.employeeRepository.findByEmail(dto.email)
+        const email = (dto.email ?? '').trim().toLowerCase()
+        const employee = await this.employeeRepository.findByEmail(email)
 
         if (!employee) {
             throw new InvalidCredentialsError()
@@ -43,8 +46,12 @@ export class LoginUseCase {
             restaurantId: employee.restaurantId
         })
 
+        const refreshToken = this.authService.generateRefreshToken({ id: employee.id })
+
         return {
             token,
+            refreshToken,
+            expiresIn: this.authService.accessTokenExpiresInSeconds,
             employee: {
                 id: employee.id,
                 firstName: employee.firstName,

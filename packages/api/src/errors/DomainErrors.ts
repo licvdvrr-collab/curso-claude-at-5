@@ -162,3 +162,21 @@ export class OrderNotFoundError extends AppError {
   }
 }
 
+
+export class PasswordRequiredError extends AppError {
+  constructor() {
+    super('Password is required')
+  }
+}
+
+export class WeakPasswordError extends AppError {
+  constructor() {
+    super('Password must be at least 8 characters long')
+  }
+}
+
+export class InvalidRefreshTokenError extends AppError {
+  constructor() {
+    super('Invalid or expired refresh token')
+  }
+}
