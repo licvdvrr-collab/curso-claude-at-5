@@ -3,7 +3,7 @@
 ## Metadatos
 
 - **Fecha:** {{yyyy-MM-dd}}
-- **Issue:** #{{num_issue}}
+- **Issue:** #{{num_issue}} — {{título de la issue}} ({{url de la issue}})
 - **Rama:** `{{num_issue}}-{{breve_descripcion}}`
 - **Tipo:** {{feat | fix | refactor | otro}}
 - **Estado:** pendiente
@@ -36,6 +36,14 @@ Se aplica TDD. Cada tarea dura entre 5 y 10 minutos y se hace en este orden:
 
 Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #{{num_issue}}`.
 
+Las tareas se agrupan por aplicación (paquete del monorepo). Cada grupo se puede implementar en paralelo por un subagente, salvo que declare dependencias. La numeración `T<n>` es global.
+
+**Ejecución:** {{paralela (grupos independientes) | secuencial (hay dependencias entre aplicaciones)}}
+
+### Aplicación: {{packages/api}}
+
+**Depende de:** {{ninguna | otra aplicación y qué necesita de ella}}
+
 - [ ] **T1. {{Título de la tarea}}**
   - Test (rojo): {{archivo de test y casos concretos; por qué fallan ahora}}
   - Código (verde): {{archivos y firmas que se tocan}}
@@ -46,9 +54,15 @@ Los mensajes siguen `.claude/commands/commit.md` y llevan el pie `Refs: #{{num_i
   - Código (verde): {{...}}
   - Commit: `{{...}}`
 
+### Aplicación: {{packages/web-admin}}
+
+**Depende de:** {{ninguna | ...}}
+
 - [ ] **T3. {{Título}}** (sin test: {{motivo, por ejemplo solo documentación}})
   - Cambio: {{...}}
   - Commit: `{{...}}`
+
+(Si el plan afecta a una sola aplicación, deja un único grupo.)
 
 ## Criterios de aceptación
 

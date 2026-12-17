@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, development]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (api)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build:
+    name: Build (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [web-admin, web-clientes, web-empleados]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @resttek/${{ matrix.app }}
+
+  docs-coherence:
+    name: Coherencia con la documentación (Claude)
+    runs-on: ubuntu-latest
+    needs: [tests, build]
+    # Los PR desde forks no tienen acceso a secretos ni a permisos de escritura.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Revisar cambios contra docs/
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: >-
+            --allowedTools "Read,Glob,Grep,Write,Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+          prompt: |
+            Eres un revisor de coherencia entre código y documentación.
+
+            Revisa los cambios de esta PR (base: origin/${{ github.base_ref }}, cabeza: HEAD).
+            Obtén el diff con `git diff origin/${{ github.base_ref }}...HEAD`.
+
+            1. Lee toda la documentación del proyecto en la carpeta `docs/`
+               (arquitectura de la API y del frontend, arquitectura general, glosario, modelo de datos).
+            2. Comprueba si los cambios de código de la PR siguen siendo coherentes con lo que
+               indica esa documentación: capas y estructura, convenciones, nombres del dominio
+               (glosario), modelo de datos, contratos y reglas de negocio.
+            3. Solo es una incoherencia si el código contradice de forma clara lo documentado
+               (o cambia algo documentado sin que la documentación lo refleje y eso la deje errónea).
+               No reportes estilo, preferencias ni mejoras opcionales. Cita siempre el documento y
+               el archivo/línea del código implicado. Si dudas, no lo reportes.
+            4. Escribe el resultado, y solo eso, en el archivo `docs-review-result.json` de la raíz con este formato:
+
+               {"coherent": true|false,
+                "summary": "resumen de 1-2 frases en español",
+                "findings": [{"doc": "docs/...", "code": "ruta:línea", "description": "qué se contradice y por qué"}]}
+
+               `coherent` es true si y solo si `findings` está vacío.
+            No modifiques ningún otro archivo ni publiques comentarios: eso lo hace otro paso.
+
+      - name: Publicar resultado y bloquear si hay incoherencias
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- docs-coherence-check -->';
+            const file = 'docs-review-result.json';
+            let result = null;
+            try { result = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) {}
+
+            let body, failed = false;
+            if (!result || typeof result.coherent !== 'boolean') {
+              failed = true;
+              body = `${marker}\n### ⚠️ Revisión de coherencia con \`docs/\` no concluyente\n\nNo se obtuvo un resultado válido de la revisión. Revisa el [log del job](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}).`;
+            } else if (result.coherent) {
+              body = `${marker}\n### ✅ CHECK\n\nLos cambios de esta PR son coherentes con la documentación del proyecto (\`docs/\`).\n\n${result.summary || ''}`;
+            } else {
+              failed = true;
+              const list = (result.findings || []).map((f, i) =>
+                `${i + 1}. **${f.doc}** ↔ \`${f.code}\`\n   ${f.description}`).join('\n');
+              body = `${marker}\n### ❌ Incoherencias con la documentación (\`docs/\`)\n\n${result.summary || ''}\n\n${list}\n\nCorrige el código o actualiza la documentación para desbloquear la PR.`;
+            }
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const previous = comments.find(c => c.body && c.body.startsWith(marker));
+            if (previous) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+            if (failed) core.setFailed('La revisión de coherencia con docs/ ha fallado o encontró incoherencias.');
